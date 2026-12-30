@@ -19,6 +19,14 @@ TEAMS_2026 = [
     "Fulham", "Ipswich Town", "Sunderland", "Man Utd", "Palace",
 ]
 
+TEAM_ALIASES = {
+    "Tottenham": "Spurs",
+    "Man United": "Man Utd",
+    "Crystal Palace": "Palace",
+    "Ipswich": "Ipswich Town",
+    "Nott'm Forest": "Nottm Forest",
+}
+
 
 @st.cache_resource
 def load_notebook_functions(nb_path: str = "Training.ipynb") -> dict:
@@ -72,6 +80,7 @@ def build_2026_inputs(
     recent_seasons = sorted(stats_df["Season"].dropna().unique())[-n_seasons:]
     weights = {s: float(i + 1) for i, s in enumerate(recent_seasons)}
     sub = stats_df[stats_df["Season"].isin(recent_seasons)].copy()
+    sub["Team"] = sub["Team"].replace(TEAM_ALIASES)
     sub["w"] = sub["Season"].map(weights)
 
     league_goal_rate = float(np.average(sub["avg_goals_for"], weights=sub["w"]))
